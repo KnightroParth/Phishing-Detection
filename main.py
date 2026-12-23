@@ -28,10 +28,9 @@ if __name__ == "__main__":
         sys.exit(1)
 
     # Step 1: Load dataset and extract features
-    X, y = load_dataset(dataset_path)
+    urls, labels = load_dataset(dataset_path)
 
     # Step 2: Train model and save to file
-    train_and_save_model(X, y, model_path="models/phishing_model.joblib")
+    train_and_save_model(urls, labels, model_path="models/phishing_model.joblib")
 
     print("\n Pipeline complete.")
-
