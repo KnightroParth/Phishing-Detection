@@ -30,8 +30,17 @@ def _shannon_entropy(s: str) -> float:
     return -sum((count / length) * math.log2(count / length) for count in freq.values())
 
 
+def normalize_url(url: str) -> str:
+    """Strip the scheme, "www." and trailing slashes, so that google.com and
+    https://www.google.com/ are treated the same way."""
+    url = re.sub(r"^[a-z]+://", "", url.strip(), flags=re.I)
+    url = re.sub(r"^www\.", "", url, flags=re.I)
+    return url.rstrip("/")
+
+
 def extract_features(url: str) -> dict:
-    parsed = urlparse(url if "://" in url else f"http://{url}")
+    url = normalize_url(url)
+    parsed = urlparse(f"http://{url}")
     hostname = parsed.hostname or ""
     path = parsed.path or ""
     query = parsed.query or ""
