@@ -25,8 +25,7 @@ def train_and_save_model(X, y, model_path='models/phishing_model.joblib'):
     model.fit(X_train, y_train)
 
     evaluate_model(model, X_test, y_test)
-    joblib.dump(model, model_path)
+    joblib.dump(model, model_path, compress=3)
     print(f"\n Model saved to: {model_path}")
 
     return model
-
