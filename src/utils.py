@@ -17,7 +17,7 @@ def load_dataset(path):
     """
 
     # Load dataset safely
-    df = pd.read_csv(path, encoding='latin1', on_bad_lines='skip')
+    df = pd.read_csv(path, encoding='latin1', on_bad_lines='skip', low_memory=False)
 
     # Rename 'domain' column to 'url' for compatibility
     if 'domain' in df.columns:
@@ -27,10 +27,22 @@ def load_dataset(path):
     if 'url' not in df.columns or 'label' not in df.columns:
         raise ValueError("CSV must contain 'url' and 'label' columns.")
 
-    # Extract features from each URL
-    features = df['url'].apply(extract_features).apply(pd.Series)
+    # Labels in this dataset are numeric: 1.0 = phishing, 0.0 = legitimate
+    df = df.dropna(subset=['url', 'label'])
 
-    # Encode labels (phishing = 1, safe = 0)
-    labels = df['label'].apply(lambda x: 1 if str(x).lower() == 'phishing' else 0)
+    # Extract features, skipping malformed URLs that urlparse rejects
+    rows, targets = [], []
+    for url, label in zip(df['url'], df['label']):
+        try:
+            rows.append(extract_features(str(url)))
+        except ValueError:
+            continue
+        targets.append(int(float(label)))
+
+    features = pd.DataFrame(rows)
+    labels = pd.Series(targets, name='label')
+
+    if labels.nunique() != 2:
+        raise ValueError("Expected both phishing and legitimate examples.")
 
     return features, labels
