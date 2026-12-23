@@ -13,7 +13,7 @@ def load_dataset(path):
         path (str): Path to the CSV file.
 
     Returns:
-        tuple: X (features), y (labels)
+        tuple: list of URLs, list of labels (1 = phishing)
     """
 
     # Load dataset safely
@@ -30,19 +30,17 @@ def load_dataset(path):
     # Labels in this dataset are numeric: 1.0 = phishing, 0.0 = legitimate
     df = df.dropna(subset=['url', 'label'])
 
-    # Extract features, skipping malformed URLs that urlparse rejects
-    rows, targets = [], []
-    for url, label in zip(df['url'], df['label']):
+    # Skip malformed URLs that urlparse rejects
+    urls, labels = [], []
+    for url, label in zip(df['url'].astype(str), df['label']):
         try:
-            rows.append(extract_features(str(url)))
+            extract_features(url)
         except ValueError:
             continue
-        targets.append(int(float(label)))
+        urls.append(url)
+        labels.append(int(float(label)))
 
-    features = pd.DataFrame(rows)
-    labels = pd.Series(targets, name='label')
-
-    if labels.nunique() != 2:
+    if len(set(labels)) != 2:
         raise ValueError("Expected both phishing and legitimate examples.")
 
-    return features, labels
+    return urls, labels
